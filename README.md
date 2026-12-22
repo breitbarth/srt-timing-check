@@ -10,6 +10,15 @@ The first sample flags block 2 because it starts 100 ms before block 1 ends.
 The second prints an empty JSON array. Exit 0 means clean, 1 means review the
 reported blocks, and 2 means invalid input.
 
+To flag short captions, choose a minimum duration in milliseconds.
+
+    python srt_check.py --min-ms 1500 examples/clean.srt
+
+This flags block 2 (1000 ms) as `short-duration` and exits 1. A caption
+exactly at the minimum passes this check. Use a nonnegative integer.
+Omit the option or use 0 to turn the check off. Zero and reversed durations
+keep their `nonpositive-duration` warning without a second duration warning.
+
 Use numbered SubRip blocks separated by blank lines, with comma milliseconds
 and no positioning metadata. Reports use one-based file order. Touching cues
 are allowed. Overlaps can be intentional. Overlap checks pause at the first out-of-order block. Sort and rerun
