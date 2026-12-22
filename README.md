@@ -1,0 +1,23 @@
+# SRT Timing Check
+
+Review a UTF-8 subtitle file before publishing a video. Run locally with Python
+3.10+ from the extracted directory. No dependencies or uploads required.
+
+    python srt_check.py examples/overlap.srt
+    python srt_check.py examples/clean.srt
+
+The first sample flags block 2 because it starts 100 ms before block 1 ends.
+The second prints an empty JSON array. Exit 0 means clean, 1 means review the
+reported blocks, and 2 means invalid input.
+
+Use numbered SubRip blocks separated by blank lines, with comma milliseconds
+and no positioning metadata. Reports use one-based file order. Touching cues
+are allowed. Overlaps can be intentional. Sort out-of-order blocks and rerun
+before relying on overlap results. The checker reports one conflicting earlier
+block per overlap. It does not edit captions or validate all SRT syntax.
+
+## Contributing
+
+Pick an [open task](https://github.com/volkan-creator/srt-timing-check/issues)
+and comment with your approach. Use invented captions for test fixtures.
+Include a regression test and run python -m unittest -v from this directory.
