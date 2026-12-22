@@ -23,6 +23,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(issues((2, 3), (1, 2))[0]["issue"], "out-of-order")
         self.assertEqual(issues((1, 1))[0]["issue"], "nonpositive-duration")
 
+    def test_unsorted_disjoint_cues(self):
+        text = "1\n00:00:08,000 --> 00:00:09,000\nA\n\n2\n00:00:01,000 --> 00:00:02,000\nB\n\n3\n00:00:03,000 --> 00:00:04,000\nC"
+        self.assertEqual(list(check(text)), [{"block": 2, "issue": "out-of-order"}])
+
     def test_invalid(self):
         for text in ("", "1\nbad\nhello", "x\n1\n2"):
             with self.assertRaises(ValueError):

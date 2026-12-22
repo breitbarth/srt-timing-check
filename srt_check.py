@@ -18,6 +18,7 @@ def check(text):
         raise ValueError("empty file")
     previous = latest = -1
     owner = None
+    ordered = True
     for number, block in enumerate(re.split(r"\n[ \t]*\n+", text.strip()), 1):
         lines = block.strip().splitlines()
         if len(lines) < 3 or not lines[0].isascii() or not lines[0].isdigit():
@@ -27,8 +28,9 @@ def check(text):
             raise ValueError(f"block {number}: expected one timing arrow")
         start, end = [stamp(p.strip()) for p in parts]
         if start < previous:
+            ordered = False
             yield {"block": number, "issue": "out-of-order"}
-        elif start < latest and end > start:
+        elif ordered and start < latest and end > start:
             yield {"block": number, "issue": "overlap", "with": owner}
         if end <= start:
             yield {"block": number, "issue": "nonpositive-duration"}

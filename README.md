@@ -12,7 +12,7 @@ reported blocks, and 2 means invalid input.
 
 Use numbered SubRip blocks separated by blank lines, with comma milliseconds
 and no positioning metadata. Reports use one-based file order. Touching cues
-are allowed. Overlaps can be intentional. Sort out-of-order blocks and rerun
+are allowed. Overlaps can be intentional. Overlap checks pause at the first out-of-order block. Sort and rerun
 before relying on overlap results. The checker reports one conflicting earlier
 block per overlap. It does not edit captions or validate all SRT syntax.
 
