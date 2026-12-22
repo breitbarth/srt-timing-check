@@ -13,7 +13,9 @@ def stamp(text):
     return ((h * 60 + m) * 60 + s) * 1000 + ms
 
 
-def check(text):
+def check(text, min_ms=0):
+    if min_ms < 0:
+        raise ValueError("--min-ms must be nonnegative")
     if not text.strip():
         raise ValueError("empty file")
     previous = latest = -1
@@ -34,17 +36,22 @@ def check(text):
             yield {"block": number, "issue": "overlap", "with": owner}
         if end <= start:
             yield {"block": number, "issue": "nonpositive-duration"}
-        elif end > latest:
-            latest, owner = end, number
+        else:
+            if end - start < min_ms:
+                yield {"block": number, "issue": "short-duration", "duration_ms": end - start}
+            if end > latest:
+                latest, owner = end, number
         previous = start
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
+    parser.add_argument("--min-ms", type=int, default=0,
+                        help="flag positive durations below this many milliseconds (default: 0)")
     args = parser.parse_args()
     try:
-        issues = list(check(args.file.read_text(encoding="utf-8-sig")))
+        issues = list(check(args.file.read_text(encoding="utf-8-sig"), min_ms=args.min_ms))
     except (OSError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(issues, indent=2))

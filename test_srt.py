@@ -1,4 +1,7 @@
+import json
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 from srt_check import check, stamp
 
@@ -13,6 +16,45 @@ class Tests(unittest.TestCase):
         self.assertEqual(stamp("01:01:01,010"), 3661010)
         with self.assertRaises(ValueError):
             stamp("00:60:00,000")
+
+    def test_minimum_duration(self):
+        text = """1
+00:00:00,000 --> 00:00:00,499
+A
+
+2
+00:00:00,498 --> 00:00:00,998
+B
+
+3
+00:00:00,998 --> 00:00:01,499
+C
+
+4
+00:00:01,499 --> 00:00:01,499
+D"""
+        existing = [{"block": 2, "issue": "overlap", "with": 1},
+                    {"block": 4, "issue": "nonpositive-duration"}]
+        self.assertEqual(list(check(text)), existing)
+        self.assertEqual(list(check(text, min_ms=500)), [
+            {"block": 1, "issue": "short-duration", "duration_ms": 499},
+            *existing,
+        ])
+
+    def test_minimum_option(self):
+        def run(minimum):
+            return subprocess.run(
+                [sys.executable, "srt_check.py", "--min-ms", minimum, "examples/clean.srt"],
+                capture_output=True, text=True)
+
+        result = run("1500")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout), [
+            {"block": 2, "issue": "short-duration", "duration_ms": 1000}
+        ])
+        result = run("-1")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--min-ms must be nonnegative", result.stderr)
 
     def test_timings(self):
         def issues(*pairs):
