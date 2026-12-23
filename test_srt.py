@@ -10,7 +10,23 @@ class Tests(unittest.TestCase):
     def test_examples(self):
         self.assertEqual(list(check(Path("examples/clean.srt").read_text())), [])
         self.assertEqual(list(check(Path("examples/overlap.srt").read_text())),
-                         [{"block": 2, "issue": "overlap", "with": 1}])
+                         [{"block": 2, "issue": "overlap", "with": 1, "overlap_ms": 100}])
+
+    def test_nested_and_touching(self):
+        text = """1
+00:00:01,000 --> 00:00:04,000
+A
+
+2
+00:00:02,000 --> 00:00:02,200
+B
+
+3
+00:00:04,000 --> 00:00:05,000
+C"""
+        self.assertEqual(list(check(text)), [
+            {"block": 2, "issue": "overlap", "with": 1, "overlap_ms": 200}
+        ])
 
     def test_range(self):
         self.assertEqual(stamp("01:01:01,010"), 3661010)
@@ -33,7 +49,7 @@ C
 4
 00:00:01,499 --> 00:00:01,499
 D"""
-        existing = [{"block": 2, "issue": "overlap", "with": 1},
+        existing = [{"block": 2, "issue": "overlap", "with": 1, "overlap_ms": 1},
                     {"block": 4, "issue": "nonpositive-duration"}]
         self.assertEqual(list(check(text)), existing)
         self.assertEqual(list(check(text, min_ms=500)), [

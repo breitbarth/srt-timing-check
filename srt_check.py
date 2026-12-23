@@ -33,7 +33,8 @@ def check(text, min_ms=0):
             ordered = False
             yield {"block": number, "issue": "out-of-order"}
         elif ordered and start < latest and end > start:
-            yield {"block": number, "issue": "overlap", "with": owner}
+            yield {"block": number, "issue": "overlap", "with": owner,
+                   "overlap_ms": min(end, latest) - start}
         if end <= start:
             yield {"block": number, "issue": "nonpositive-duration"}
         else:

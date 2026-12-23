@@ -10,6 +10,11 @@ The first sample flags block 2 because it starts 100 ms before block 1 ends.
 The second prints an empty JSON array. Exit 0 means clean, 1 means review the
 reported blocks, and 2 means invalid input.
 
+    {"block": 2, "issue": "overlap", "with": 1, "overlap_ms": 100}
+
+Only the time shared by both captions counts. A 200 ms caption entirely
+inside another caption has 200 ms of overlap.
+
 To flag short captions, choose a minimum duration in milliseconds.
 
     python srt_check.py --min-ms 1500 examples/clean.srt
